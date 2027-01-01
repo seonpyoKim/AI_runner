@@ -1,0 +1,3 @@
+interface:
+  display_name: "작업 단위별 커밋"
+  short_description: "완료한 작업의 변경 사항만 검증하고 로컬에 자동으로 커밋합니다"
