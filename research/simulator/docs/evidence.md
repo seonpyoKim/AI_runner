@@ -1,4 +1,4 @@
-# Evidence ledger · 2027-01-02
+# Evidence ledger · updated 2027-01-03
 
 ## Observed
 
@@ -17,6 +17,10 @@
 | 50 | 17 of 85 |
 
 If each file represents a separate run saved promptly at completion, its duration should fit inside that gap. Delayed saves, overlapping recordings and multiple files from one run could break this assumption. A 10 ms unit fits this bound, as would shorter units. The comparison cannot establish that the word encodes elapsed time. Check several distinct completion times in the official viewer against the same files before using any conversion. Even a verified total time would leave jump input, takeoff, landing and position fields unresolved.
+
+**VR-05 · Corroborated within the archive, 2027-01-03.** The [initial framing rule](replay-format.md#discovery-and-counterexamples) matched the eight discovery files and all four reserved Speed files. It failed on 15 of the other 76 files.
+
+**VR-06 · Observed, 2027-01-03.** A [revised byte layout](replay-format.md#framing) explains the exact lengths of all 88 files using two counts, 88-byte main records and 360-byte additional records. The revised layout was derived from this archive. Byte accounting alone cannot establish time, movement or input semantics.
 
 **PE-01 · Installed build.** Windows x64 trgame.exe, FileVersion 1.1.382.1, SHA-256 `9d1352d3b77d01cf39146f93f936478e4f3a065cac475db21915f173cc4bc834`. This identifies the local file only. [PROBE-01](toolchain.md) passed before inspection.
 

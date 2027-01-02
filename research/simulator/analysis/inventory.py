@@ -59,6 +59,10 @@ def timing_check(stamps, total, unique):
     return result
 
 
+def is_speed(stem):
+    return re.fullmatch(r"(?:\uc2a4\ud53c\ub4dc|speed)[0-9]{13}", stem, re.I) is not None
+
+
 def inventory(directory):
     years, by_hash, prefixes = Counter(), {}, set()
     exact_headers, all_pairs, speed_pairs, stamps = Counter(), [], [], []
@@ -74,7 +78,7 @@ def inventory(directory):
         if len(data) >= 40:
             count = int.from_bytes(data[36:40], "little")
             all_pairs.append((count, len(data)))
-            if re.fullmatch(r"(?:\uc2a4\ud53c\ub4dc|speed)[0-9]{13}", path.stem, re.I):
+            if is_speed(path.stem):
                 exact_headers[int.from_bytes(data[4:8], "little")] += 1
                 speed_pairs.append((count, len(data)))
             suffix = re.search(r"[0-9]{13}$", path.stem)
