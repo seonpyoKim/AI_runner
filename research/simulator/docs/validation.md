@@ -89,6 +89,14 @@ Each recording needs at least five accepted samples per displayed duration group
 
 Compare mean absolute error (MAE) and signed bias (prediction minus observation). Require an overall improvement larger than one median frame interval for airtime or three quarter-scale pixels for the screen measurement to distinguish two models. These are study decisions. They do not measure engine precision. The additional `peak_coverage` calculation counts the fewest fixed screen positions needed to approximate all observed peaks within each listed tolerance. It uses no hold labels and cannot identify game states.
 
+## Screen existing running footage
+
+Run `python -m analysis.measurements.running "$pilot" "$a" "$b"` with one or more private session directories. The command checks each capture's source, hash and frame count. It writes a separate unreviewed `running-screen.json` with cue timestamps and rejection reasons. Existing stationary measurements stay intact.
+
+For the reviewed HUD layout, require forward alone among the directional and dash controls from 1,500 ms before a jump cue through the next 820 ms. Reject another jump cue in the preceding 150 ms or following 820 ms. These windows screen candidate clips. They do not define an acceleration time or a maximum jump duration. Reuse the stationary foot-contact detector, require a visible release before landing, and check frame cadence, black frames and stable contact. Missing contact or unreadable footage can hide a valid attempt.
+
+Inspect the approach, track, takeoff and landing independently. Check speed with stable reference crossings. Reject turns, pads, extra presses, collisions and uncertain approaches. This tool never scores a recording. The pilot remains outside fitting and scoring. See [LIVE-05](evidence.md#running-jump-screen) for the coverage check.
+
 ## Recorded verification
 
 **SYN-01 · Validated on artificial signals only.** Two 60 Hz signal videos each contain 20 labeled trials. Their independent timing variations exercise the whole path from decoding to the [offline report](../reports/synthetic.html). Each holdout endpoint used five observations. The mean absolute error was 13.4 ms and the maximum absolute error was 33 ms for each endpoint. These values reflect deliberately varied fixture timings.

@@ -68,6 +68,20 @@ Each entry below gives **MAE / signed bias / maximum absolute error** in millise
 
 **Screen rise.** On the quarter-scale view, the constant, three bands and capped line had respective MAEs of 24.5, 4.1 and 3.3 px on B. The two hold-dependent fits differed by less than the 3 px decision threshold. A separate descriptive check needed at least six fixed screen positions to cover all B peaks within ±3 px or ±4 px, and four within ±5 px. Three fixed screen positions miss some peaks even at the widest of these tolerances. Camera projection, foot animation and sampling can move this measurement. The number of physical jump heights, obstacle clearance and transfer to running remain open.
 
+## Running jump screen
+
+**LIVE-05 · Coverage only.** We screened all three existing PE-01 window captures using the [running procedure](validation.md#screen-existing-running-footage). The 26,816 frame timestamps matched an independent decode. Rising HUD edges include rapid repeats and do not count successful jumps.
+
+| Recording | Jump cue rises | Isolated cues with forward approach | Timed candidates | Short / intermediate / sustained |
+| --- | ---: | ---: | ---: | ---: |
+| LIVE-01 pilot | 319 | 15 | 7 | 2 / 5 / 0 |
+| LIVE-03 standing A | 51 | 0 | 0 | 0 / 0 / 0 |
+| LIVE-04 standing B | 72 | 0 | 0 | 0 / 0 / 0 |
+
+The pilot had six short and nine intermediate cues after the control screen. The foot detector rejected five for unclear takeoff, two for unstable landing and one for an ambiguous sequence. Among the seven timed candidates, the visible cue lasted 77–243 ms. Apparent airtime ranged from 535 to 695 ms with mean 598.1 ms, median 576 ms and sample SD 66.2 ms.
+
+Visual review showed bends in the timed set and star pads in the wider candidate set. Holding forward does not establish straight travel or steady speed. These seven observations predate the stationary fit. We used none for fitting or scoring. Even before checking individual routes, no recording met the five-per-group minimum. Transfer of H4 to running remains unverified.
+
 ## Validated
 
 PROBE-01 covers only the tool fixture. The standing-jump comparison measures an association with a visible cue. The four-condition simulator still needs independent gameplay validation.

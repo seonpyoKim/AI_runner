@@ -56,9 +56,24 @@ def detect(frame, *, extra_keys=()):
         if sum(max(frame[p:p+3]) < 60 for p in range(left, left+90, 3)) >= 2:
             ground = True
             break
-    keys = [(287,83), (271,98), (302,98), (287,98), (287,129), *extra_keys]
+    forward = active(287, 83)
+    other = any(active(x, y) for x, y in [(271,98), (302,98), (287,98), (287,129), *extra_keys])
     return dict(air=not ground, black=max(frame[::397]) < 12, jump=active(287, 114),
-                moving=any(active(x, y) for x, y in keys))
+                moving=forward or other, forward_only=forward and not other)
+
+
+def contact_edges(rows, start, end):
+    """Locate an independent departure and stable return around a visible cue."""
+    launch = next((i for i in range(max(1,start-1), min(start+3,len(rows)))
+                   if not rows[i-1]["air"] and rows[i]["air"]), None)
+    if launch is None:
+        raise ValueError("No independent takeoff near the cue")
+    land = next((i for i in range(launch+1, len(rows)) if not rows[i]["air"]), None)
+    if land is None or land+1 >= len(rows) or rows[land+1]["air"] or end > land:
+        raise ValueError("Missing stable landing")
+    if sum(r["jump"] for r in rows[launch-1:land+2]) != end-start:
+        raise ValueError("Ambiguous input sequence")
+    return launch, land
 
 
 def observations(pts, rows):
@@ -71,17 +86,8 @@ def observations(pts, rows):
     edges = [i for i in range(1, len(rows)) if rows[i]["jump"] != rows[i-1]["jump"]]
     records = []
     for start, end in zip(edges[::2], edges[1::2]):
-        # Require a visible transition near the cue. Idle animation can also lift a foot.
-        launch = next((i for i in range(max(1,start-1), min(start+3,len(rows)))
-                       if not rows[i-1]["air"] and rows[i]["air"]), None)
-        if launch is None:
-            raise ValueError("No independent takeoff near the cue")
-        land = next((i for i in range(launch+1, len(rows)) if not rows[i]["air"]), None)
-        if land is None or land+1 >= len(rows) or rows[land+1]["air"] or end > land:
-            raise ValueError("Missing stable landing")
+        launch, land = contact_edges(rows, start, end)
         segment = slice(launch-1, land+2)
-        if sum(r["jump"] for r in rows[segment]) != end-start:
-            raise ValueError("Ambiguous input sequence")
         _, record = measure(f"pilot-{len(records)+1}", "standing_jump", pts[segment], rows[segment])
         record.update(hud_on_ms=pts[start], hud_off_ms=pts[end], hud_duration_ms=pts[end]-pts[start])
         records.append(record)

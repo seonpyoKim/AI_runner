@@ -55,15 +55,20 @@ def signals(video, rules, pts):
     return result
 
 
-def measure(trial_id, condition, times, rows):
-    if condition not in CONDITIONS:
-        raise ValueError("Unknown condition")
-    if len(times) < 5 or any(r["black"] for r in rows):
+def frame_interval(times, rows):
+    if len(times) != len(rows) or len(times) < 5 or any(r["black"] for r in rows):
         raise ValueError("Missing or black frames")
     gaps = [b-a for a, b in zip(times, times[1:])]
     cadence = statistics.median(gaps)
     if not 0 < cadence <= 34 or min(gaps) <= 0 or max(gaps) > 1.75*cadence:
         raise ValueError("Frame cadence is too low or discontinuous")
+    return cadence
+
+
+def measure(trial_id, condition, times, rows):
+    if condition not in CONDITIONS:
+        raise ValueError("Unknown condition")
+    cadence = frame_interval(times, rows)
 
     def transitions(key, rising):
         return [t for t, prev, cur in zip(times[1:], rows, rows[1:])

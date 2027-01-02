@@ -8,6 +8,8 @@ H4–H8 are **Hypothesis** entries. Their sources and limitations are indexed by
 
 **Progress.** In [LIVE-03 and LIVE-04](evidence.md#standing-jump-hold-study), visible hold duration improved stationary airtime prediction on fresh footage. The difference between the three-band and capped-line models was below one frame. Individual intent labels were unavailable. Keep the stationary fits fixed for a separate steady-running comparison. Collect additional holds near the cuts and between 208 and 395 ms to locate the possible plateau in a new stationary study.
 
+**Running coverage.** [LIVE-05](evidence.md#running-jump-screen) found no sustained running cue eligible for timing. The timed pilot observations cannot serve as an independent test of the stationary fit.
+
 **Basis.** M1, LIVE-02 and H2. The 139 ms spread between the pilot extremes means any single constant misses at least one of them by at least 69.5 ms. That bound concerns maximum error. It says nothing about passing the mean-error test or what caused the spread.
 
 1. On a flat, unobstructed part of Speed in solo practice, alternate short taps, intermediate holds and sustained holds from rest. Fix the build, loadout, camera and location. No dash, extra press or movement. Get at least five usable attempts per intended hold in each of two fresh sessions. Repeat in a separate steady-running block after the stationary comparison.

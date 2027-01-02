@@ -156,11 +156,13 @@ def peak_coverage(records, tolerance):
     return count
 
 
-def load_capture(directory, phase):
+def load_capture(directory, phase=None):
     if not directory.is_relative_to(root()):
         raise ValueError("Keep recordings and H4 measurements under storage.root")
     meta = json.loads(output(directory / "capture.json").read_bytes())
-    if meta["session"] != phase or meta["source"] != "window":
+    if meta["source"] != "window" or meta["session"] not in ("A", "B"):
+        raise ValueError("Expected an A or B window capture")
+    if phase is not None and meta["session"] != phase:
         raise ValueError("Unexpected session or recording source")
     if sha256(output(directory / "session.mkv")) != meta["recording"]:
         raise ValueError("Recording fingerprint mismatch")
