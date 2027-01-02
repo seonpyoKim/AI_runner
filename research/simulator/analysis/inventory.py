@@ -1,0 +1,89 @@
+"""Local, read-only evidence inventory. Only aggregate observations go to stdout."""
+import argparse
+from collections import Counter
+import ctypes
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+import re
+import statistics
+
+from analysis.probe import LOCAL, rea
+
+
+def client():
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\TalesRunner") as key:
+        directory = winreg.QueryValueEx(key, "GAMEDIR0")[0]
+    return Path(directory) / "trgame.exe"
+
+
+def sha256(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def recordings():
+    buf = ctypes.create_unicode_buffer(32768)
+    if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf):
+        raise OSError("Documents folder unavailable")
+    return Path(buf.value) / "\ud14c\uc77c\uc988\ub7f0\ub108" / "\ubc84\ucd94\uc5bc\ub370\uc774\ud130"
+
+
+def inventory(directory):
+    years, by_hash, prefixes = Counter(), {}, set()
+    exact_headers, sizes, field = Counter(), [], []
+    speed = 0
+    for path in directory.iterdir():
+        if path.suffix.lower() != ".rec" or not path.is_file():
+            continue
+        years[date.fromtimestamp(path.stat().st_mtime).year] += 1
+        data = path.read_bytes()
+        candidate = "\uc2a4\ud53c\ub4dc" in path.stem or "speed" in path.stem.lower()
+        speed += int(candidate)
+        if len(data) >= 40:
+            if re.fullmatch(r"(?:\uc2a4\ud53c\ub4dc|speed)[0-9]{13}", path.stem, re.I):
+                exact_headers[int.from_bytes(data[4:8], "little")] += 1
+            sizes.append(len(data))
+            field.append(int.from_bytes(data[36:40], "little"))
+        prefixes.add(data[:4])
+        digest = hashlib.sha256(data).hexdigest()
+        by_hash[digest] = candidate or by_hash.get(digest, False)
+    return dict(modified=years, files=sum(years.values()), unique=len(by_hash),
+                speed_names=speed, unique_candidates=sum(by_hash.values()),
+                distinct_four_byte_prefixes=len(prefixes), exact_headers=exact_headers,
+                length_correlation=round(statistics.correlation(field, sizes), 3)
+                if len(set(sizes)) > 1 and len(set(field)) > 1 else None)
+
+
+def labels(path):
+    """Count literal hints. A substring does not identify a function or its units."""
+    digest = sha256(path)
+    size = path.stat().st_size
+    directory = LOCAL / "evidence" / digest
+    terms = ("jump", "gravity", "accel", "velocity", "timestep", ".rec", "replay")
+    counts = dict.fromkeys(terms, 0)
+    ids = []
+    chunk = 2 * 1024 * 1024
+    for start in range(0, size, chunk):
+        evidence = rea(directory, str(start), "inspect-file-strings", path,
+                       "--offset", str(start), "--length", str(min(chunk, size - start)),
+                       "--min-length", "6", "--detail", "complete")
+        if evidence["subject"]["identity"]["sha256"] != digest:
+            raise ValueError("Build changed during analysis")
+        ids.append(evidence["evidence_id"])
+        for row in evidence["normalized_result"]["strings"]:
+            value = row["value"].lower()
+            for term in terms:
+                counts[term] += int(term in value)
+    return dict(build=digest, matches=counts, evidence=ids)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--labels", action="store_true", help="Run offline REA on the closed client")
+    args = parser.parse_args()
+    print(json.dumps(inventory(recordings())))
+    if args.labels:
+        print(json.dumps(labels(client())))
