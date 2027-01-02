@@ -1,0 +1,20 @@
+# Local binaries, captures, exported evidence and individual samples
+.local/
+private/
+**/target/
+**/__pycache__/
+**/.venv/
+*.pyc
+*.exe
+*.dll
+*.[rR][eE][cC]
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.jsonl
+!fixtures/*.jsonl
+reports/*
+!reports/*.md
+!reports/synthetic.html
