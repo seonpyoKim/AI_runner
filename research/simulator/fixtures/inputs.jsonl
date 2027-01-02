@@ -1,0 +1,4 @@
+{"id":"demo-1","condition":"rest"}
+{"id":"demo-2","condition":"cruise"}
+{"id":"demo-3","condition":"standing_jump"}
+{"id":"demo-4","condition":"running_jump","jump_at_ms":500}
