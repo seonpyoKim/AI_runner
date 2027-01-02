@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "character": "synthetic",
+    "equipment": "none",
+    "stats": "constant",
+    "camera": "fixed",
+    "graphics": "320x180",
+    "route": "one normalized segment",
+    "bindings": "visible events"
+  },
+  "detectors": {
+    "motion": {"box": [10, 10, 10, 10], "motion": true, "above": 40},
+    "start": {"box": [40, 10, 10, 10], "above": 175},
+    "finish": {"box": [80, 10, 10, 10], "above": 175},
+    "air": {"box": [120, 10, 10, 10], "above": 175}
+  },
+  "windows": [
+    {"condition": "running_jump", "range_ms": [0, 3000]}
+  ],
+  "reviewed": false
+}
