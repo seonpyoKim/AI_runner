@@ -33,6 +33,12 @@ If each file represents a separate run saved promptly at completion, its duratio
 | ev_9aa070080e3e | 3 | 3 | 1 | 2 | 1 | 0 | 0 |
 | ev_bda495c5843b | 63 | 11 | 3 | 6 | 0 | 0 | 0 |
 
+**PE-03 · Observed, 2027-01-03.** The PE-02 report with prefix `ev_d6d7f818` contains record loading and end-time labels. The narrower REA report `ev_c5dd8515` also contains the REC extension and wildcard in that window. A separate `ev_6adf095d` hit is a filename alone. The [offline check](replay-format.md#static-evidence) supplies no field mapping or time unit.
+
+**VR-07 · Conditional finding, 2027-01-03.** A single ratio of the candidate total to the main record count is incompatible with both Speed groups under the [H10 tolerances](replay-format.md#timing-hypotheses). This only tests complete coverage with common spacing.
+
+**VR-08 · Observed, 2027-01-03.** The H11 direct integer screen found no usable clock in 88 files. The on-disk order alone cannot time gameplay events.
+
 ## Hypotheses to test
 
 | ID | Timing hypothesis | Independent check |

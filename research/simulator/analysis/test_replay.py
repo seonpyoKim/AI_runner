@@ -3,7 +3,7 @@ from pathlib import Path
 from struct import pack_into
 import unittest
 
-from analysis.replay import Sample, archive, structure
+from analysis.replay import Sample, archive, structure, timing
 from analysis.storage import temporary_directory
 
 
@@ -68,3 +68,39 @@ class ReplayStructureTests(unittest.TestCase):
         rows, info = structure.analyze([Sample("sample", "other", b"short", None)])
         self.assertEqual(rows[0]["status"], "unresolved")
         self.assertEqual(info["other"]["accounted"], 0)
+
+
+class ReplayTimingTests(unittest.TestCase):
+    def test_clocks_and_delta_candidates_are_unconfirmed(self):
+        data = fixture()
+        section = structure.parse(data)
+        for i in range(5):
+            pack_into("<IH", data, section.records_at + 88*i, 50*i, 40)
+        rows, info = timing.analyze([Sample("test", "check", data, None)])
+        self.assertEqual(info["with_total_match"], 1)
+        hits = {(r["kind"], r["offset"], r["width"]) for r in rows[0]["clock_candidates"]}
+        self.assertIn(("nondecreasing", 0, 4), hits)
+        self.assertIn(("summed_deltas", 4, 2), hits)
+        self.assertIsNone(rows[0]["duration_ms"])
+        self.assertIsNone(rows[0]["record_interval_ms"])
+
+    def test_decreasing_and_missing_values_are_not_clocks(self):
+        data = fixture(total=0)
+        for i in range(5):
+            pack_into("<I", data, 444 + 88*i, 100-i)
+        samples = [Sample("a", "other", data, 1000), Sample("b", "other", b"short", 2000)]
+        rows, info = timing.analyze(samples)
+        self.assertFalse(rows[0]["clock_candidates"])
+        self.assertEqual(rows[1]["status"], "unresolved")
+        self.assertIsNone(info["totals"]["intervals"])
+        self.assertIsNone(info["fixed_interval"]["other"]["compatible"])
+
+    def test_interval_requires_a_common_intersection(self):
+        def candidate(total, count):
+            return dict(total_word=total, records=count, status="hypothesis")
+
+        rows = [candidate(500, 100), candidate(750, 150)]
+        self.assertTrue(timing.cadence(rows)["compatible"])
+        rows.append(candidate(800, 100))
+        self.assertFalse(timing.cadence(rows)["compatible"])
+        self.assertIsNone(timing.cadence([candidate(0, 10), candidate(100, 1)])["compatible"])

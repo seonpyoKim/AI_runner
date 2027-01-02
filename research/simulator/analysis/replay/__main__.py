@@ -3,12 +3,12 @@ import argparse
 import json
 
 from analysis.inventory import recordings
-from analysis.replay import archive, save, structure
+from analysis.replay import archive, save, structure, timing
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    stages = {"structure": structure.analyze}
+    stages = {"structure": structure.analyze, "timing": timing.analyze}
     parser.add_argument("stage", choices=stages)
     args = parser.parse_args()
     samples = archive(recordings())
