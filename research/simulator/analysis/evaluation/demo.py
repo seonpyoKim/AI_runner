@@ -15,7 +15,7 @@ def synthetic(directory, session):
     directory.mkdir()
     video = directory / "session.mkv"
     protocol = json.loads((ROOT / "fixtures/protocol.json").read_bytes())
-    protocol.update(windows=[], reviewed=True)
+    protocol.update(windows="auto")
     started = datetime.now(timezone.utc).isoformat()
     # Signals in 60 Hz frame units. These values are independent of the Rust CLI.
     noise = [-1, 1, 0, -1, 1] if session == "A" else [0, 2, 1, -1, 0]
@@ -24,12 +24,12 @@ def synthetic(directory, session):
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         for condition in CONDITIONS:
             for delta in noise:
-                start = len(protocol["windows"])*3000
-                protocol["windows"].append(dict(range_ms=[start+50, start+2950], condition=condition))
                 finish = 12 + (150 if condition == "rest" else 120) + delta
                 for frame in range(180):
                     image = bytearray([90]) * (320 * 180)
-                    signals = {10: frame >= 12, 40: 12 <= frame < 16, 80: finish <= frame < finish+4,
+                    signals = {10: condition == "rest" and frame == 12,
+                               40: condition in ("cruise", "running_jump") and 12 <= frame < 16,
+                               80: condition != "standing_jump" and finish <= frame < finish+4,
                                120: condition.endswith("_jump") and 42 <= frame < 78+delta}
                     for x, active in signals.items():
                         if active:
@@ -44,6 +44,11 @@ def synthetic(directory, session):
     (directory / "capture.json").write_text(json.dumps(meta), encoding="utf-8")
     if extract(directory, protocol) != (20, 0):
         raise ValueError("Expected all twenty synthetic trials")
+    reviewed = json.loads((directory / "candidates.json").read_bytes())
+    if [w["condition"] for w in reviewed["windows"]] != [c for c in CONDITIONS for _ in noise]:
+        raise ValueError("Artificial trial classification mismatch")
+    reviewed["reviewed"] = True
+    extract(directory, reviewed)
 
 
 def demo(folder):

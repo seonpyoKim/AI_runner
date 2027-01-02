@@ -29,6 +29,11 @@ class MeasurementTests(unittest.TestCase):
             self.assertEqual(inputs, dict(id="A-001", condition="running_jump", jump_at_ms=500))
             self.assertEqual((obs["air_ms"], obs["segment_ms"]), (600, 2000))
             self.assertIsNone(obs["press_ms"])
+            self.assertEqual(extract(directory, dict(protocol, windows="auto", reviewed=True)), (1, 0))
+            candidate = json.loads((directory / "candidates.json").read_bytes())
+            self.assertFalse(candidate["reviewed"])
+            self.assertEqual(candidate["windows"][0]["condition"], "running_jump")
+            self.assertFalse(json.loads((directory / "session.json").read_bytes())["reviewed"])
             protocol["windows"] *= 2
             with self.assertRaisesRegex(ValueError, "disjoint"):
                 extract(directory, protocol)

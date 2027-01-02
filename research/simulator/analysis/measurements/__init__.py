@@ -97,6 +97,46 @@ def write_lines(path, rows):
     path.write_text("".join(json.dumps(r, allow_nan=False) + "\n" for r in rows), encoding="utf-8")
 
 
+def suggest(pts, rows):
+    """Propose disjoint windows. Actual scoring still requires review."""
+    edges = {key: [] for key in ("motion", "start", "finish", "air")}
+    landings = []
+    for i in range(1, len(rows)):
+        for key in edges:
+            if rows[i][key] and not rows[i-1][key]:
+                edges[key].append(i)
+        if not rows[i]["air"] and rows[i-1]["air"]:
+            landings.append(i)
+
+    candidates = []
+    last = 0
+    for finish in edges["finish"]:
+        starts = [i for i in edges["start"] if last < i < finish]
+        motions = [i for i in edges["motion"] if last < i < finish]
+        last = finish
+        if not starts and not motions:
+            continue
+        begin = starts[-1] if starts else motions[0]
+        inside = any(begin <= i < finish for i in edges["air"])
+        condition = "running_jump" if inside else "cruise" if starts else "rest"
+        candidates.append((begin, finish, condition))
+
+    for jump in edges["air"]:
+        if any(first <= jump <= end for first, end, _ in candidates):
+            continue
+        land = next((i for i in landings if i > jump), None)
+        if land is not None:
+            candidates.append((jump, land, "standing_jump"))
+
+    windows = []
+    for begin, end, name in sorted(candidates):
+        lo = max(pts[begin] - pts[0] - 100, windows[-1]["range_ms"][1] if windows else 0)
+        hi = pts[end] - pts[0] + 100
+        if hi > lo:
+            windows.append(dict(condition=name, range_ms=[lo, hi]))
+    return windows
+
+
 def extract(directory, protocol):
     directory = Path(directory)
     video = directory / "session.mkv"
@@ -107,6 +147,11 @@ def extract(directory, protocol):
         raise ValueError("Incomplete control settings")
     pts = timestamps(video)
     rows = signals(video, protocol["detectors"], pts)
+    if protocol.get("windows") == "auto":
+        protocol = dict(protocol, windows=suggest(pts, rows), reviewed=False)
+        (directory / "candidates.json").write_text(json.dumps(protocol, indent=2), encoding="utf-8")
+    if not protocol["windows"]:
+        raise ValueError("No candidate windows. Check the detector regions.")
     trials, observations, excluded = [], [], []
     last = -1
     for n, window in enumerate(protocol["windows"], 1):
