@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion timing | Synthetic benchmark</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f4f6;color:#15273b;font:15px/1.5 system-ui;margin:0}
+main{max-width:1060px;margin:40px auto;padding:0 20px}
+header,section{border-radius:16px;padding:26px 32px;margin:16px 0;background:white}
+header{background:#10283b;color:white;border-top:5px solid #4cd5b4}
+header p{color:#daf4ed}h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.04em;margin:12px 0}
+h2{margin:0 0 10px;font-size:20px}p{margin:8px 0}small{display:block;color:#5f7282}
+.eyebrow,b{text-transform:uppercase;font-size:12px;letter-spacing:.08em;font-weight:700}
+.eyebrow{color:#80e4cf}b{display:inline-block;border-radius:6px;padding:4px 9px}
+.pass{background:#d8f6ee;color:#08624d}.fail{background:#ffe1d4;color:#8e2b15}
+.unverified{background:#fff1c7;color:#644600}.table{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:12px 7px;text-align:right;border-bottom:1px solid #e3eaef}th:first-child{text-align:left}
+thead th{font-size:12px;color:#576c7c}.measure{display:grid;grid-template-columns:210px 1fr 58px;
+gap:16px;align-items:center;margin:14px 0;font-size:14px}strong{text-align:right}
+.track{background:#e6eef3;border-radius:5px;position:relative}
+.track:after{content:"";position:absolute;left:80%;top:-3px;height:18px;border-left:2px solid #42586c}
+.bar{height:12px;background:#11957e;border-radius:5px}.bar.fail{background:#db6041}
+.bar.unverified{background:#cb9320}footer{padding:12px;color:#536b7b;overflow-wrap:anywhere}
+@media(max-width:580px){header,section{padding:18px}.measure{grid-template-columns:1fr 55px}
+.measure span{grid-column:1/-1}main{margin:12px auto;padding:0 10px}}
+</style></head>
+<body><main><header><div class="eyebrow">Movement research &nbsp; / &nbsp; Synthetic benchmark</div>
+<h1>Motion timing &nbsp;<b class="pass">pass</b></h1>
+<p>Artificial signals only. Gameplay remains unverified.</p></header>
+<section><h2>Mean absolute error against tolerance</h2>
+<small>The vertical mark indicates 100% of the allowed error. Bars stop at 125%.</small>
+<div class="measure"><span>From rest · Traversal</span><div class="track"><div class="bar pass" style="width:14.256%"></div></div><strong>18%</strong></div><div class="measure"><span>At speed · Traversal</span><div class="track"><div class="bar pass" style="width:17.808%"></div></div><strong>22%</strong></div><div class="measure"><span>Standing jump · Airtime</span><div class="track"><div class="bar pass" style="width:31.529%"></div></div><strong>39%</strong></div><div class="measure"><span>Running jump · Airtime</span><div class="track"><div class="bar pass" style="width:31.529%"></div></div><strong>39%</strong></div><div class="measure"><span>Running jump · Traversal</span><div class="track"><div class="bar pass" style="width:17.808%"></div></div><strong>22%</strong></div></section>
+<section><h2>Holdout measurements</h2><small>Durations and errors in milliseconds. SD measures variation in the observations.</small>
+<div class="table"><table><thead><tr><th>Condition</th><th>Trials</th><th>Observed</th>
+<th>Predicted</th><th>SD</th><th>MAE</th><th>Max error</th><th>Limit</th><th>Result</th></tr></thead>
+<tbody><tr><th>From rest<small>Traversal</small></th><td>5</td><td>2,506.6</td><td>2,500.0</td><td>19.0</td><td>13.4</td><td>33.0</td><td>75.2</td><td><b class="pass">pass</b></td></tr><tr><th>At speed<small>Traversal</small></th><td>5</td><td>2,006.6</td><td>2,000.0</td><td>19.0</td><td>13.4</td><td>33.0</td><td>60.2</td><td><b class="pass">pass</b></td></tr><tr><th>Standing jump<small>Airtime</small></th><td>5</td><td>606.6</td><td>600.0</td><td>19.0</td><td>13.4</td><td>33.0</td><td>34.0</td><td><b class="pass">pass</b></td></tr><tr><th>Running jump<small>Airtime</small></th><td>5</td><td>606.6</td><td>600.0</td><td>19.0</td><td>13.4</td><td>33.0</td><td>34.0</td><td><b class="pass">pass</b></td></tr><tr><th>Running jump<small>Traversal</small></th><td>5</td><td>2,006.6</td><td>2,000.0</td><td>19.0</td><td>13.4</td><td>33.0</td><td>60.2</td><td><b class="pass">pass</b></td></tr></tbody></table></div>
+<p>Excluded holdout trials &nbsp; 0</p>
+<small>Each endpoint requires five trials, matching event counts and mean absolute error within tolerance.
+The limit is the greater of two median frame intervals and either 33 ms of airtime error or 3% of mean traversal time.</small></section>
+<footer>Build &nbsp; <code>artificial-signals-v1</code><br>Calibration &nbsp;
+<code>3f78e083674e9eb8a81854c483e3dcf651ea35eb59948f810af1609b43cb78e9</code>
+<p>These results do not establish physical distance, vertical trajectory, internal tick rate or input latency.</p>
+</footer></main></body></html>

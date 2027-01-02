@@ -2,6 +2,8 @@
 
 Model character movement so an AI agent can practice repeatedly. Compare simulated movement with recorded gameplay under the same conditions. Follow the [repository guidelines](../../AGENTS.md) in this directory.
 
+Use the [quick start](README.md) and [session protocol](docs/validation.md). Update the [evidence ledger](docs/evidence.md) when new measurements become available. Keep raw artifacts and individual trials outside Git. Report synthetic results separately from gameplay validation.
+
 ## Implementation languages
 
 Connect the **Rust** simulator to the **Python** training and evaluation code. Keep the physics and simulation runnable without Python.
