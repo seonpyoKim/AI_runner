@@ -4,7 +4,7 @@ A small Rust simulator for one straight segment and one jump, plus a Python meas
 
 ## Before collecting more footage
 
-Start with [movement techniques](docs/movement-techniques.md) to distinguish jump holds, second jumps and dash sequences in the visible controls.
+Start with [movement techniques](docs/movement-techniques.md) to distinguish jump holds, second jumps and dash sequences in the visible controls. Check [equipment and stats](docs/equipment-stats.md) for options that change together and examples of more isolated comparisons.
 
 ## Replay a synthetic experiment
 
