@@ -2,6 +2,10 @@
 
 A small Rust simulator for one straight segment and one jump, plus a Python measurement and validation workflow. **The synthetic pipeline passed. Gameplay accuracy remains unverified.** Review [the evidence ledger](docs/evidence.md), [study protocol](docs/methodology.md), [Windows REA toolchain](docs/toolchain.md) and [validation procedure](docs/validation.md).
 
+## Before collecting more footage
+
+Start with [movement techniques](docs/movement-techniques.md) to distinguish jump holds, second jumps and dash sequences in the visible controls.
+
 ## Replay a synthetic experiment
 
 Run the following from `research/simulator` in PowerShell. Rust alone can build and run the simulator.
