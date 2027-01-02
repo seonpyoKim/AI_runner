@@ -4,7 +4,19 @@
 
 **VR-01 · Local archive.** Run `python -m analysis.inventory` from the research directory. All 88 files have distinct SHA-256 values and 2024 modification dates. Filename substrings suggest 25 Speed candidates. Exactly 12 match the plain map name followed by 13 digits. These 12 share a little-endian value of 5001 at byte 4. This is a high-confidence grouping observation, an unconfirmed map identifier and no proof of track geometry.
 
-**VR-02 · Unknown timing.** The unsigned little-endian word at byte 36 correlates with file length across 88 samples (Pearson r = 0.996). This observation alone cannot distinguish duration, a count or a size. No timestamps, physical inputs, coordinates or current-build equivalence have been established. Do not use these files for calibration or holdout scoring. Compare plain-map samples with their displayed completion times in the official VR viewer before assigning units.
+**VR-02 · Unknown timing.** The unsigned little-endian word at byte 36 correlates with file length across 88 samples (Pearson r = 0.996). This observation alone cannot distinguish duration, a count or a size. No in-race timestamps, physical inputs, coordinates or current-build equivalence have been established. Keep these files outside calibration and holdout scoring.
+
+**VR-03 · Save order.** Reading the final 13 digits of each filename as Unix milliseconds placed all 88 files within 8 ms of their respective modification times. This identifies a likely file save clock. It supplies no in-race timestamps. All files predate the current window recordings. The read-only inventory uses a 10 ms tolerance and skips the interval comparison if a file has a missing header, mismatched time, repeated timestamp or duplicate content. A copied archive can fail this check.
+
+**VR-04 · Candidate duration units.** Within the 12 exact Speed filenames, the correlation from VR-02 fell to 0.303. Two of the 88 files had a zero word at offset 36. We sorted the archive by save time, then compared the later file's nonzero word with the gap since the previous save. This gave 85 comparisons. Use `python -m analysis.inventory` to reproduce the aggregate counts.
+
+| Assumed units per second | Implied durations longer than the gap |
+| ---: | ---: |
+| 100 | 0 of 85 |
+| 60 | 16 of 85 |
+| 50 | 17 of 85 |
+
+If each file represents a separate run saved promptly at completion, its duration should fit inside that gap. Delayed saves, overlapping recordings and multiple files from one run could break this assumption. A 10 ms unit fits this bound, as would shorter units. The comparison cannot establish that the word encodes elapsed time. Check several distinct completion times in the official viewer against the same files before using any conversion. Even a verified total time would leave jump input, takeoff, landing and position fields unresolved.
 
 **PE-01 · Installed build.** Windows x64 trgame.exe, FileVersion 1.1.382.1, SHA-256 `9d1352d3b77d01cf39146f93f936478e4f3a065cac475db21915f173cc4bc834`. This identifies the local file only. [PROBE-01](toolchain.md) passed before inspection.
 

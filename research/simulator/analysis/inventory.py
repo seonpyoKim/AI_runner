@@ -4,6 +4,7 @@ from collections import Counter
 import ctypes
 from datetime import date
 import hashlib
+from itertools import pairwise
 import json
 from pathlib import Path
 import re
@@ -32,30 +33,65 @@ def recordings():
     return Path(buf.value) / "\ud14c\uc77c\uc988\ub7f0\ub108" / "\ubc84\ucd94\uc5bc\ub370\uc774\ud130"
 
 
+def length_correlation(pairs):
+    if not pairs:
+        return None
+    counts, sizes = zip(*pairs)
+    if len(set(counts)) < 2 or len(set(sizes)) < 2:
+        return None
+    return round(statistics.correlation(counts, sizes), 3)
+
+
+def timing_check(stamps, total, unique):
+    """Compare possible durations with the gap between consecutive saves."""
+    result = dict(matched_saves=len(stamps), intervals=None)
+    # A copy, edited timestamp or incomplete header can break the ordering.
+    # Never silently bridge a missing entry or match a file with itself.
+    if total < 2 or len(stamps) != total or unique != total or len({t for t, _ in stamps}) != total:
+        return result
+    gaps = [(end-start, count) for (start, _), (end, count) in pairwise(sorted(stamps))
+            if count > 0]
+    result["intervals"] = len(gaps)
+    result["longer_than_gap"] = {
+        str(rate): sum(count*1000 > rate*gap for gap, count in gaps)
+        for rate in (100, 60, 50)
+    }
+    return result
+
+
 def inventory(directory):
     years, by_hash, prefixes = Counter(), {}, set()
-    exact_headers, sizes, field = Counter(), [], []
+    exact_headers, all_pairs, speed_pairs, stamps = Counter(), [], [], []
     speed = 0
     for path in directory.iterdir():
         if path.suffix.lower() != ".rec" or not path.is_file():
             continue
-        years[date.fromtimestamp(path.stat().st_mtime).year] += 1
+        info = path.stat()
+        years[date.fromtimestamp(info.st_mtime).year] += 1
         data = path.read_bytes()
         candidate = "\uc2a4\ud53c\ub4dc" in path.stem or "speed" in path.stem.lower()
         speed += int(candidate)
         if len(data) >= 40:
+            count = int.from_bytes(data[36:40], "little")
+            all_pairs.append((count, len(data)))
             if re.fullmatch(r"(?:\uc2a4\ud53c\ub4dc|speed)[0-9]{13}", path.stem, re.I):
                 exact_headers[int.from_bytes(data[4:8], "little")] += 1
-            sizes.append(len(data))
-            field.append(int.from_bytes(data[36:40], "little"))
+                speed_pairs.append((count, len(data)))
+            suffix = re.search(r"[0-9]{13}$", path.stem)
+            if suffix:
+                stamp = int(suffix[0])
+                if abs(stamp*1_000_000 - info.st_mtime_ns) <= 10_000_000:
+                    stamps.append((stamp, count))
         prefixes.add(data[:4])
         digest = hashlib.sha256(data).hexdigest()
         by_hash[digest] = candidate or by_hash.get(digest, False)
     return dict(modified=years, files=sum(years.values()), unique=len(by_hash),
                 speed_names=speed, unique_candidates=sum(by_hash.values()),
                 distinct_four_byte_prefixes=len(prefixes), exact_headers=exact_headers,
-                length_correlation=round(statistics.correlation(field, sizes), 3)
-                if len(set(sizes)) > 1 and len(set(field)) > 1 else None)
+                length_correlation=length_correlation(all_pairs),
+                exact_speed_correlation=length_correlation(speed_pairs),
+                zero_counts=sum(n == 0 for n, _ in all_pairs),
+                timing=timing_check(stamps, sum(years.values()), len(by_hash)))
 
 
 def labels(path):
