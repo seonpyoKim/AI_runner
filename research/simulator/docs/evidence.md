@@ -27,6 +27,14 @@
 
 These are deliberately simple model assumptions. PE-02 cannot identify a live code path, a time step, units or constants. No client code or artwork is used in the model.
 
+## Session A pilot
+
+**LIVE-01 · Observed.** A user-stopped window capture on 2027-01-02 yielded 399.843 seconds of decodable 1920 × 1080 video with 19,623 distinct presentation timestamps. The post-capture executable hash matched PE-01. The final recording was remuxed without re-encoding after the early stop. No raw footage or per-trial identifiers are published.
+
+**LIVE-02 · Exploratory.** Ten stationary single jumps at one location yielded a median apparent airtime of 614.5 ms, mean 632.0 ms, sample SD 47.5 ms and range 577–716 ms. The HUD jump indicator remained lit for 104–208 ms. Longer displayed holds tended to accompany longer airborne intervals in this sample. Physical input times, causality and transfer to straight running remain unknown. The stationary location was near a bend. No matched set of reference-line crossings has been verified.
+
+The local pilot uses a camera-specific dark footwear threshold with visual review of the frames bracketing departure and return. The HUD cue selects candidate events. Keep the pilot outside formal calibration and holdout scoring.
+
 ## Validated
 
 PROBE-01 covers only the tool fixture. Gameplay validation is pending fresh independent sessions.
