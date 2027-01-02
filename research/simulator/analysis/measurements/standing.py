@@ -14,14 +14,17 @@ from analysis.measurements import measure, write_lines
 from analysis.storage import output, scratch
 
 
-def decode(video, start_ms, stop_ms):
-    if not 0 <= start_ms < stop_ms <= start_ms + 60_000:
-        raise ValueError("Select up to one minute of reviewed footage")
-    # At quarter scale the original center is x=80. Preserve presentation order.
-    graph = "crop=1280:960:640:0,scale=320:240,format=rgb24,settb=1/1000,showinfo"
+def decode(video, start_ms, stop_ms, *, detector=None):
+    if not 0 <= start_ms < stop_ms <= start_ms + 75_000:
+        raise ValueError("Select up to 75 seconds of reviewed footage")
+    if detector is None:
+        detector = detect
+    # Trim in milliseconds before logging. An output duration can round away
+    # the final frame of a variable-rate interval.
+    graph = ("crop=1280:960:640:0,scale=320:240,format=rgb24,settb=1/1000,"
+             f"trim=end_pts={stop_ms-start_ms},showinfo")
     cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-ss", str(start_ms/1000), "-i", str(video),
-           "-t", str((stop_ms-start_ms)/1000), "-vf", graph, "-fps_mode", "passthrough",
-           "-f", "rawvideo", "-"]
+           "-vf", graph, "-fps_mode", "passthrough", "-f", "rawvideo", "-"]
     rows = []
     size = 320*240*3
     with tempfile.TemporaryFile(dir=scratch()) as log, subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log) as proc:
@@ -29,21 +32,20 @@ def decode(video, start_ms, stop_ms):
             while frame := proc.stdout.read(size):
                 if len(frame) != size:
                     raise ValueError("Partial frame")
-                rows.append(detect(frame))
+                rows.append(detector(frame))
             if proc.wait():
                 raise ValueError("Cannot decode selected window")
             log.seek(0)
-            # The filter graph may contain lookahead frames past the output limit.
             pts = [start_ms + int(n) for n in re.findall(rb"showinfo.*? n:\s*\d+ pts:\s*(-?\d+)", log.read())]
         finally:
             if proc.poll() is None:
                 proc.kill()
-    if not rows or len(pts) < len(rows):
+    if not rows or len(pts) != len(rows):
         raise ValueError("No matching presentation timestamps")
-    return pts[:len(rows)], rows
+    return pts, rows
 
 
-def detect(frame):
+def detect(frame, *, extra_keys=()):
     def active(x, y):
         patches = [(i*320+x-5)*3 for i in range(y-2, y+3)]
         return sum(sum(frame[p+2:p+30:3])-sum(frame[p:p+30:3]) for p in patches) > 85*50
@@ -54,8 +56,9 @@ def detect(frame):
         if sum(max(frame[p:p+3]) < 60 for p in range(left, left+90, 3)) >= 2:
             ground = True
             break
+    keys = [(287,83), (271,98), (302,98), (287,98), (287,129), *extra_keys]
     return dict(air=not ground, black=max(frame[::397]) < 12, jump=active(287, 114),
-                moving=any(active(x, y) for x, y in [(287,83), (271,98), (302,98), (287,98), (287,129)]))
+                moving=any(active(x, y) for x, y in keys))
 
 
 def observations(pts, rows):

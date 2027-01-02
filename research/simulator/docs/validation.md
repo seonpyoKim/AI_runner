@@ -70,6 +70,25 @@ python -m analysis.evaluation compare "$a" "$b"
 
 Comparison runs Rust twice and checks identical output. It rejects reused footage, a holdout that predates freezing and changed controls. The local B folder receives `predictions.jsonl`, `summary.json` and `report.html`. Inspect the process exit status. A failed or unverified result exits nonzero. A missing group or fewer than five valid trials cannot pass. Treat exclusions as a coverage limitation. After seeing B, any tuning requires a fresh holdout.
 
+## Separate H4 standing-jump comparison
+
+Use this shorter procedure for the [visible hold study](research-hypotheses.md). It does not run or certify the four-condition simulator. The detector assumes the reviewed 1920 × 1080 view, dark footwear and a visible control panel. Check the camera, key bindings and character against the footage. Keep all settings and the location fixed. Record each intended hold separately if possible. Allow a full landing between presses. Pauses between blocks only help identify the blocks.
+
+1. Run `python -m analysis.capture A --seconds 75`. Collect short, intermediate and sustained holds in solo practice. Inspect the contact frames, jump indicator, peak and absence of other actions. Set `$a` to that private session directory.
+2. Before recording B, run `python -m analysis.holds "$a"`. This writes the accepted events and exclusions to `h4-observations.jsonl` and `h4-exclusions.jsonl`. Review the events and the one-time `h4-frozen.json` fit. Start over with fresh recordings if the method changes.
+3. Run `python -m analysis.capture B --seconds 75`. Vary the order and sample around A's candidate boundaries. Review B independently and set `$b` to its directory. Manually check that controls and conditions still match.
+4. Run `python -m analysis.holds "$a" "$b"`. The tool checks recording hashes, build, acquisition order, frame counts and reproducibility of the A fit. It scores all candidates on the same B events and saves `h4-summary.json`. Missing coverage leaves the comparison incomplete. Review the accepted and rejected events against the video before interpreting scores.
+
+The cue is the visible jump indicator. Its offset must precede landing. The code rejects ambiguous takeoff, unstable landing, additional controls, incomplete cues, missing boot detections and bad timing within a jump. For the secondary screen measurement it subtracts the highest observed position of the lower edge of the boot mask from reference row 225 at quarter scale. Verify the mask visually whenever the background changes.
+
+Each recording needs at least five accepted samples per displayed duration group (under 100 ms, 100 to under 300 ms, 300 ms or more). These reporting groups are separate from the fitted boundaries. For each endpoint, minimize absolute error on A among the following candidates.
+
+- One common median.
+- Three ordered medians with at least two samples per band and cuts halfway between distinct adjacent durations.
+- A nondecreasing line through two observations with duration capped at an observed value. Search the possible caps and pairs on A.
+
+Compare mean absolute error (MAE) and signed bias (prediction minus observation). Require an overall improvement larger than one median frame interval for airtime or three quarter-scale pixels for the screen measurement to distinguish two models. These are study decisions. They do not measure engine precision. The additional `peak_coverage` calculation counts the fewest fixed screen positions needed to approximate all observed peaks within each listed tolerance. It uses no hold labels and cannot identify game states.
+
 ## Recorded verification
 
 **SYN-01 · Validated on artificial signals only.** Two 60 Hz signal videos each contain 20 labeled trials. Their independent timing variations exercise the whole path from decoding to the [offline report](../reports/synthetic.html). Each holdout endpoint used five observations. The mean absolute error was 13.4 ms and the maximum absolute error was 33 ms for each endpoint. These values reflect deliberately varied fixture timings.
