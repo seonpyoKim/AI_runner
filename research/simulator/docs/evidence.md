@@ -27,6 +27,8 @@
 
 These are deliberately simple model assumptions. PE-02 cannot identify a live code path, a time step, units or constants. No client code or artwork is used in the model.
 
+See [H4–H8 and the proposed comparisons](research-hypotheses.md) for alternatives motivated by player reports, equipment options and LIVE-02. H2 remains the constant-duration baseline. No new gameplay result is implied by this review.
+
 ## Session A pilot
 
 **LIVE-01 · Observed.** A user-stopped window capture on 2027-01-02 yielded 399.843 seconds of decodable 1920 × 1080 video with 19,623 distinct presentation timestamps. The post-capture executable hash matched PE-01. The final recording was remuxed without re-encoding after the early stop. No raw footage or per-trial identifiers are published.
