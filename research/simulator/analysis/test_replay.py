@@ -1,9 +1,13 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 from struct import pack_into
 import unittest
+from unittest.mock import patch
 
-from analysis.replay import Sample, archive, structure, timing
+from analysis.replay import Sample, archive, events, structure, timing
+from analysis.replay.__main__ import main
 from analysis.storage import temporary_directory
 
 
@@ -104,3 +108,52 @@ class ReplayTimingTests(unittest.TestCase):
         rows.append(candidate(800, 100))
         self.assertFalse(timing.cadence(rows)["compatible"])
         self.assertIsNone(timing.cadence([candidate(0, 10), candidate(100, 1)])["compatible"])
+
+
+class ReplayEventTests(unittest.TestCase):
+    def test_complete_flag_intervals_only(self):
+        self.assertEqual(events.state_intervals([1, 0, 1, 1, 0, 1]), [[2, 4]])
+        self.assertEqual(events.state_intervals([0, 255, 0, 255, 0]), [[1, 2], [3, 4]])
+        self.assertEqual(events.state_intervals([0, 1, 2, 0]), [])
+        self.assertEqual(events.state_intervals([1, 1, 1]), [])
+
+    def test_synthetic_signal_is_not_a_labeled_jump(self):
+        data = fixture()
+        start = structure.parse(data).records_at
+        for i, y in enumerate((0, 3, 4, 3, 0)):
+            pack_into("<IB", data, start + 88*i, i*50, int(y > 0))
+            pack_into("<fff", data, start + 88*i + 8, i*0.5, y, 1.0)
+        rows, counts = events.analyze([Sample("s", "check", data, None)])
+        row, = rows
+        self.assertIn({"offset": 4, "index_intervals": [[1, 4]]}, row["flag_candidates"])
+        self.assertIn(8, row["vector_candidates"])
+        self.assertEqual(counts["with_clock_and_flag"], 1)
+        self.assertIsNone(counts["verified_jumps"])
+        for key in ("time_ms", "airborne", "press_ms", "takeoff_ms", "landing_ms",
+                    "air_ms", "position", "vertical_speed", "second_press_ms"):
+            self.assertIsNone(row[key])
+        pack_into("<f", data, start+8, float("nan"))
+        altered, _ = events.analyze([Sample("s", "check", data, None)])
+        self.assertNotIn(8, altered[0]["vector_candidates"])
+
+    def test_all_commands_are_deterministic_and_keep_names_private(self):
+        with temporary_directory() as tmp:
+            folder = Path(tmp)
+            clip = folder / "private-name.rec"
+            original = fixture()
+            clip.write_bytes(original)
+            for stage in ("structure", "timing", "events"):
+                reports = []
+                for _ in range(2):
+                    console = StringIO()
+                    with patch("analysis.replay.__main__.recordings", return_value=folder), \
+                            patch("analysis.replay.data_path", side_effect=folder.joinpath), \
+                            patch("sys.argv", ["replay", stage]), redirect_stdout(console):
+                        main()
+                    report, = folder.glob(f"replay/*/{stage}.jsonl")
+                    reports.append(report.read_bytes())
+                    self.assertNotIn(clip.stem, console.getvalue())
+                    self.assertNotIn(clip.stem, report.read_text())
+                    self.assertNotIn("digest", console.getvalue())
+                self.assertEqual(*reports)
+            self.assertEqual(clip.read_bytes(), original)

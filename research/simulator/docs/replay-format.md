@@ -2,13 +2,15 @@
 
 ## Scope and reproduction
 
-The study uses the 2024 archive in [VR-01 to VR-04](evidence.md). From the lab directory with [private storage configured](../README.md#configure-private-storage), run the following command.
+The study uses the 2024 archive in [VR-01 to VR-04](evidence.md). From the lab directory with [private storage configured](../README.md#configure-private-storage), run the following commands.
 
 ```powershell
 python -B -m analysis.replay structure
+python -B -m analysis.replay timing
+python -B -m analysis.replay events
 ```
 
-The command reads the game-managed originals, prints aggregate counts and writes private JSONL under `replay/<collection digest>/` in the configured storage root. The digest covers file hashes, assigned groups and matched save timestamps. Repeated runs on the same inputs replace the corresponding report. Unknown layouts receive an error reason. A partial result produces a nonzero exit code.
+Each stage reads the game-managed originals, prints aggregate counts and writes private JSONL under `replay/<collection digest>/` in the configured storage root. The digest covers file hashes, assigned groups and matched save timestamps. Repeated runs on the same inputs replace the corresponding report. Unknown layouts receive an error reason. A partial parse produces a nonzero exit code. A successful run only confirms that the analysis completed.
 
 We sorted distinct files by SHA-256 and used the first eight exact Speed filenames for discovery. The next four checked the frozen rule. The other 76 files tested how far it generalized. The entire archive had already contributed to the inventory, so this is an internal consistency check. Filenames, raw bytes, individual records and REA output stay private.
 
@@ -68,3 +70,20 @@ Both Speed groups independently contradict this narrow model. Missing records, p
 We checked the 24 existing REA string reports against PE-01. The original six-character cutoff missed short extension strings. A narrower `inspect-file-strings` pass on the closed client used offset 18,199,323, length 853 and minimum length four, with the default UTF-8 and UTF-16LE encodings. The resulting [PE-03](evidence.md) observation connects an extension filter with replay-related labels. The full Ghidra trace timed out during import. A limited check of direct references to the reader log strings could not tie a time field to a byte offset.
 
 This executable can differ from the writer of the 2024 archive. Neither a log label nor the file size proves a current code path or a physical unit.
+
+## Jump and position candidates
+
+The events stage screens the main section for two directly readable representations. These are exploratory tests, independent of the airtimes in the gameplay videos.
+
+- A byte column must use only 0 and 1 or only 0 and 255. Record complete low-to-high-to-low intervals by record index. An isolated transition at a file boundary is insufficient.
+- A vector candidate needs three consecutive aligned little-endian float32 values per record. All components must be zero or have magnitude between 0.000001 and 1,000,000 throughout the file. At least one component must change. These are screening limits with no assumed world scale.
+
+Neither representation passed in any of the 88 files. This leaves packed flags, other numerical representations and the role of the extra section open. The screen makes no claim that the files contain no jump information. A synthetic test detects an unlabeled pulse and a rising and falling coordinate without assigning a jump to either.
+
+Each line of `events.jsonl` identifies a source by digest, carries the earlier structural and clock checks and lists candidate offsets. The field `jump_status` remains `unverified`. Input, second press, airborne state, takeoff, landing, airtime, position and vertical speed remain null. Unknown values must stay out of simulator calibration and training labels.
+
+## What would resolve the unknowns
+
+1. Compare the official completion times for several of the same files with distinct values at offset 36. Keep the display precision and test a conversion on separate files. A match would only address total duration.
+2. To label a clock or action, match a replay to independently timed footage of that exact run. Include a no-jump segment, isolated presses and a second jump. Check ordering, missed cues and false positives on another matched run before reporting validated fields.
+3. The current gameplay captures do not match any archived run. Their airtime ranges cannot supply missing labels. Keep the Rust model and ML datasets unchanged until the checks pass.

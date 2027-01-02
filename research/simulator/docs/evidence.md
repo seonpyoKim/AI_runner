@@ -39,6 +39,8 @@ If each file represents a separate run saved promptly at completion, its duratio
 
 **VR-08 · Observed, 2027-01-03.** The H11 direct integer screen found no usable clock in 88 files. The on-disk order alone cannot time gameplay events.
 
+**VR-09 · Observed, 2027-01-03.** Across 126,877 main records in 88 files, no byte flag or float triplet passed the [direct representation checks](replay-format.md#jump-and-position-candidates). Jump count, timing and coordinates remain unknown. Detection on synthetic records confirms only the implementation of these checks.
+
 ## Hypotheses to test
 
 | ID | Timing hypothesis | Independent check |
