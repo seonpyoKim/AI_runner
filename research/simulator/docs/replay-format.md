@@ -67,7 +67,11 @@ Both Speed groups independently contradict this narrow model. Missing records, p
 
 ## Static evidence
 
-We checked the 24 existing REA string reports against PE-01. The original six-character cutoff missed short extension strings. A narrower `inspect-file-strings` pass on the closed client used offset 18,199,323, length 853 and minimum length four, with the default UTF-8 and UTF-16LE encodings. The resulting [PE-03](evidence.md) observation connects an extension filter with replay-related labels. The full Ghidra trace timed out during import. A limited check of direct references to the reader log strings could not tie a time field to a byte offset.
+We checked the 24 existing REA string reports against PE-01. The original six-character cutoff missed short extension strings. A narrower `inspect-file-strings` pass on the closed client used offset 18,199,323, length 853 and minimum length four, with the default UTF-8 and UTF-16LE encodings. The resulting [PE-03](evidence.md) observation connects an extension filter with replay-related labels.
+
+The initial REA trace exceeded the 330 s startup limit. For [PE-04](evidence.md) we repeated the literal `loadRecordSyncDataSetFile` query on the same executable with Ghidra 12.2. We set `REA_GHIDRA_STARTUP_TIMEOUT_MS` to `3600000` for that invocation and allowed 3,660 s for the outer process. Default auto-analysis and the trace completed in 924.9 s overall.
+
+The five distinct strings matched both prior string inventories for that query. One mentions `endTime`. No matching procedure or incoming reference to the start of any of those strings was reported. The trace was untruncated, but it did not check interior addresses. The result leaves the association between `endTime` and offset 36 unresolved.
 
 This executable can differ from the writer of the 2024 archive. Neither a log label nor the file size proves a current code path or a physical unit.
 
