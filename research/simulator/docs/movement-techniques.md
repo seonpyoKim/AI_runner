@@ -27,6 +27,8 @@ All external effects remain unverified on the installed build identified by PE-0
 
 **Observed, LIVE-02.** In [ten stationary pilot jumps](evidence.md#session-a-pilot), the jump indicator stayed lit for 104–208 ms and apparent airtime ranged from 577 to 716 ms. Longer cues tended to accompany longer airtime. These ranges are unpaired summaries. The pilot had a bend nearby and no independent physical key timestamps or height reference. It motivates testing the constant-duration assumption H2. It cannot resolve three levels, a continuous response or a height formula.
 
+**Observed, LIVE-03 and LIVE-04.** In the [stationary follow-up](evidence.md#standing-jump-hold-study), both a three-band response and a capped line predicted airtime better than a constant. The visible peak varied more than three fixed screen positions could explain within the tested tolerances. M1's clearance claim still needs a ledge test.
+
 ### M3 to M6 — Dash sequences
 
 Compare uninterrupted forward motion on a level straight with the same entry speed and gauge state. Include a held-dash run with no jump. In a repeated sequence, distinguish the initial run-up from each subsequent landing.

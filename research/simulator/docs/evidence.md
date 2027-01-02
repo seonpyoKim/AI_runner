@@ -27,7 +27,7 @@
 
 These are deliberately simple model assumptions. PE-02 cannot identify a live code path, a time step, units or constants. No client code or artwork is used in the model.
 
-See [H4–H8 and the proposed comparisons](research-hypotheses.md) for alternatives motivated by player reports, equipment options and LIVE-02. H2 remains the constant-duration baseline. No new gameplay result is implied by this review.
+See [H4–H8 and the proposed comparisons](research-hypotheses.md) for alternatives motivated by player reports, equipment options and LIVE-02. H2 remains the constant-duration baseline for comparison with [LIVE-03 and LIVE-04](#standing-jump-hold-study).
 
 ## Session A pilot
 
@@ -37,6 +37,37 @@ See [H4–H8 and the proposed comparisons](research-hypotheses.md) for alternati
 
 The local pilot uses a camera-specific dark footwear threshold with visual review of the frames bracketing departure and return. The HUD cue selects candidate events. Keep the pilot outside formal calibration and holdout scoring.
 
+## Standing jump hold study
+
+**LIVE-03 · Exploratory calibration.** Two fresh 75-second window recordings on Speed matched PE-01. The [H4 procedure](validation.md#separate-h4-standing-jump-comparison) uses the duration of the visible jump indicator and a separate footwear mask for takeoff and landing. The median frame interval was 21 ms. The pilot contributed no fitting or scoring data.
+
+A contained 3,603 frames and 51 rising indicator edges. We retained 36 stationary jumps. Nine candidates lacked a clear takeoff, four showed other controls and two had incomplete windows. A pooled two positions on the straight after the player moved between blocks. Short and sustained holds came from different positions. This confounds their comparison within A.
+
+We froze the candidate models, detection rules and comparison thresholds before recording B. With displayed duration `h` in milliseconds, the constant airtime prediction was 687 ms. The three medians were 542, 646 and 708 ms with cuts at 104.5 and 177 ms. The capped line predicted `500 + min(h, 208)` ms. These estimates describe the sample. In particular, no accepted hold spanned the gap between 208 and 395 ms in A, so the plateau onset is uncertain.
+
+**LIVE-04 · Exploratory holdout.** B reversed the order of the blocks. Of 72 rising edges, 44 preceded the stationary series. The detector rejected 22 for unclear takeoff, 19 for truncated indicators, two for other controls and one for an ambiguous sequence. These counts refer to indicator changes, including rapid repeats. All 28 jumps in the stationary series were separable at one location. The shortest gap from landing to the next takeoff was 146 ms. Exact three-second breaks were unnecessary.
+
+The first split decode omitted two frames near time boundaries in B. We corrected the decoder after the initial comparison, restored one eligible jump and left the A fit, event rules and scoring method unchanged. The final decode matched all 3,603 A and 3,590 B presentation timestamps. We checked takeoff, peak and landing frames visually. Physical key times and individual intent labels were unavailable. The groups below use measured HUD intervals. We could see the same outfit and controls, but did not independently verify every equipment stat or camera setting.
+
+| Visible hold | A count | A mean airtime (ms) | B count | B mean airtime ± sample SD (ms) | B range (ms) | B mean screen rise (px) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Under 100 ms | 8 | 549.5 | 10 | 552.3 ± 10.9 | 542–563 | 142.6 |
+| 100 to under 300 ms | 13 | 657.4 | 10 | 635.4 ± 49.4 | 583–688 | 171.4 |
+| At least 300 ms | 15 | 701.5 | 8 | 697.6 ± 11.1 | 687–708 | 196.0 |
+
+Each entry below gives **MAE / signed bias / maximum absolute error** in milliseconds on B. Positive bias means predicted airtime was too long.
+
+| Group | Constant | Three bands | Capped line |
+| --- | ---: | ---: | ---: |
+| Short | 134.7 / +134.7 / 145 | 10.3 / −10.3 / 21 | 14.4 / +6.0 / 21 |
+| Intermediate | 52.0 / +51.6 / 104 | 31.0 / +14.6 / 63 | 14.6 / +14.6 / 42 |
+| Sustained | 10.6 / −10.6 / 21 | 10.4 / +10.4 / 21 | 10.4 / +10.4 / 21 |
+| All 28 | 69.7 / +63.5 / 145 | 17.7 / +4.5 / 63 | 13.3 / +10.3 / 42 |
+
+**Interpretation.** Sustained jumps averaged 145.3 ms longer than taps in B. Both hold-dependent models reduced overall MAE by more than one frame and stayed below the 42 ms mean-error allowance in each group. The constant failed for short and intermediate holds. Only 4.4 ms separated the two alternatives overall, below the 21 ms decision threshold. The capped line is a compact working prediction for a running transfer check. Retain the three-band fit and the constant as controls. This evidence does not select an engine formula.
+
+**Screen rise.** On the quarter-scale view, the constant, three bands and capped line had respective MAEs of 24.5, 4.1 and 3.3 px on B. The two hold-dependent fits differed by less than the 3 px decision threshold. A separate descriptive check needed at least six fixed screen positions to cover all B peaks within ±3 px or ±4 px, and four within ±5 px. Three fixed screen positions miss some peaks even at the widest of these tolerances. Camera projection, foot animation and sampling can move this measurement. The number of physical jump heights, obstacle clearance and transfer to running remain open.
+
 ## Validated
 
-PROBE-01 covers only the tool fixture. Gameplay validation is pending fresh independent sessions.
+PROBE-01 covers only the tool fixture. The standing-jump comparison measures an association with a visible cue. The four-condition simulator still needs independent gameplay validation.

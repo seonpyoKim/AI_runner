@@ -6,7 +6,7 @@ A small Rust simulator for one straight segment and one jump, plus a Python meas
 
 1. Use [movement techniques](docs/movement-techniques.md) to distinguish jump holds, second jumps and dash sequences in the visible controls.
 2. Check [equipment and stats](docs/equipment-stats.md) for options that change together and examples of more isolated comparisons.
-3. Follow the [research hypotheses](docs/research-hypotheses.md) to choose the next comparison. Start with first-jump hold duration. The new comparisons are proposed studies, outside the four-condition replay below.
+3. Review the [stationary hold results](docs/evidence.md#standing-jump-hold-study) and [reproduction steps](docs/validation.md#separate-h4-standing-jump-comparison). The next [H4 comparison](docs/research-hypotheses.md) checks whether the frozen predictions transfer to steady running. These studies remain separate from the four-condition replay below.
 
 ## Replay a synthetic experiment
 
