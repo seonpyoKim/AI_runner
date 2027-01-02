@@ -1,6 +1,6 @@
 interface:
-  display_name: "요청 시 푸시"
-  short_description: "사용자가 명시적으로 요청한 경우에만 지정한 브랜치를 푸시합니다"
+  display_name: "Push on request"
+  short_description: "Push a branch only on explicit request"
 
 policy:
   allow_implicit_invocation: false

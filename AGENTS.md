@@ -1,11 +1,19 @@
-이 프로젝트의 목표는 AI를 활용해 테일즈런너(TalesRunner)를 플레이해 보는 것입니다.
+# Project goal
 
-## 구현 언어
+Use AI to play TalesRunner.
 
-- 시뮬레이터와 물리 연산은 **Rust**로 구현한다.
-- 머신러닝(ML) 모델의 학습과 평가에는 **Python**을 사용한다.
+## Language policy
 
-## Git 작업 규칙
+- Write all conversation with the user in Korean, including questions, progress updates, and final replies. Write technical terms and identifiers in English and keep all other prose in Korean.
+- Write all project documentation and other written records in English, including research notes, agent instructions, skill descriptions, code comments, and docstrings.
+- Write all Git commit messages in English.
 
-- 독립적으로 검증할 수 있는 변경 한 건을 작업 단위로 본다. 작업 단위가 끝날 때마다 [`$commit`](.agents/skills/commit/SKILL.md) 스킬을 사용해 별도 승인 없이 해당 변경만 로컬에 커밋한다.
-- 사용자가 이번에 푸시를 명시적으로 요청한 경우에만 [`$push`](.agents/skills/push/SKILL.md) 스킬을 사용한다. 작업 완료나 커밋 요청만으로는 푸시하지 않는다.
+## Implementation languages
+
+- Use **Rust** for the simulator and its physics calculations.
+- Use **Python** to train and evaluate machine learning models.
+
+## Git workflow
+
+- Treat each independently verifiable change as one unit of work. Once the change passes verification, use the [`$commit` skill](.agents/skills/commit/SKILL.md) to commit it locally without asking for approval. Include only changes from that unit of work.
+- Use the [`$push` skill](.agents/skills/push/SKILL.md) only when the user explicitly requests a push in the current task. Completing work or receiving a commit request does not authorize a push.

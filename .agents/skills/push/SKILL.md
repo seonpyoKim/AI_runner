@@ -1,11 +1,11 @@
 ---
 name: push
-description: 사용자가 이번에 Git 푸시를 명시적으로 요청한 경우에만 대상 브랜치의 기존 커밋을 원격 저장소에 푸시한다.
+description: Push existing commits on the target branch only when the user explicitly requests a push in the current task.
 ---
 
-# 요청 시 푸시
+# Push on request
 
-1. 현재 요청에 푸시 지시가 있는지 확인한다. 이전 요청이나 푸시 설정에 관한 대화는 실행 요청으로 간주하지 않는다.
-2. `git status --short --branch`와 `git branch -vv`로 현재 브랜치와 업스트림을 확인한다. 사용자가 지정한 대상을 우선하고, 지정이 없으면 현재 브랜치의 업스트림을 사용한다. 대상이 불분명하면 먼저 확인한다.
-3. 전송할 커밋을 확인한 뒤 `git push <원격> <로컬 브랜치>:refs/heads/<대상 브랜치>`로 해당 브랜치만 푸시한다. 미커밋 변경은 그대로 둔다. 푸시가 거부되면 강제 푸시로 재시도하지 않는다.
-4. 푸시 결과와 대상 브랜치, 커밋 해시를 알린다.
+1. Confirm that the current request explicitly asks for a push. A previous request or a discussion of push settings does not authorize a push.
+2. Check the current branch and upstream with `git status --short --branch` and `git branch -vv`. Use the user's specified target or, if none was given, the current branch's upstream. Ask if the target is unclear.
+3. Review the outgoing commits. Push only the target branch with `git push <remote> <local-branch>:refs/heads/<target-branch>`. Leave uncommitted changes untouched. If the push is rejected, do not retry with a force push.
+4. Report the outcome, target branch, and commit hash in the user's conversation language.

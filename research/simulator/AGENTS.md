@@ -1,31 +1,33 @@
-# 테일즈런너 시뮬레이터 연구
+# TalesRunner simulator research
 
-AI가 반복해서 연습할 수 있도록 캐릭터의 이동을 모델링하고, 같은 조건에서 실제 플레이와 얼마나 일치하는지 검증한다. 이 디렉토리에도 [저장소 공통 규칙](../../AGENTS.md)을 적용한다.
+Model character movement so an AI agent can practice repeatedly. Compare simulated movement with recorded gameplay under the same conditions. Follow the [repository guidelines](../../AGENTS.md) in this directory.
 
-## 구현 언어
+## Implementation languages
 
-**Rust** 시뮬레이터는 **Python**으로 작성한 모델 학습 및 평가 코드와 연동하되, 물리 연산과 시뮬레이션은 Python 없이도 실행할 수 있도록 설계한다.
+Connect the **Rust** simulator to the **Python** training and evaluation code. Keep the physics and simulation runnable without Python.
 
-## 선행 조사 — REA (Reverse Engineer Anything)
+## Background research on Reverse Engineer Anything (REA)
 
-2027-01-02에 공개 문서를 조사했다. 이 저장소에서 REA를 실행하거나 테일즈런너의 동작을 측정한 결과는 아직 없다.
+This review covers public documentation as of 2027-01-02. At the time of the review, the project had no results from running REA or measuring movement in TalesRunner.
 
-[REA](https://github.com/morluto/rea)는 Codex 같은 코딩 에이전트가 MCP를 통해 Ghidra 등의 분석 도구를 사용할 수 있게 한다. 명령줄에서도 사용할 수 있다. 컴파일된 프로그램의 동작을 어셈블리와 의사 코드로 설명할 수 있지만 원본 소스와 주석까지 복원할 수는 없다. 조사 시점에 [공식 FAQ](https://rea.tools/faq/)는 Windows에서 REA와 Ghidra의 연동을 실험 단계로 분류한다.
+[REA](https://github.com/morluto/rea) connects coding agents like Codex to analysis tools like Ghidra through MCP. It also provides a command-line interface. Assembly and pseudocode can help explain compiled behavior, but they cannot recover the original source and comments. At the time of the review, the [official FAQ](https://rea.tools/faq/) described REA's Ghidra integration on Windows as experimental.
 
-- **근거 기록** — REA는 분석 대상, 사용한 도구, 관찰 결과, 신뢰도와 한계를 식별자가 있는 기록으로 남긴다. 코드에서 특정 계산을 찾았더라도 실제 플레이 중 그 계산이 실행되는지는 별도로 확인한다. [공식 근거 기록 가이드](https://github.com/morluto/rea/blob/main/docs/rea-guide.md)
-- **게임 분석 사례** — [DX-Ball 1.07 사례](https://rea.tools/showcase/dx-ball/)에서는 벽돌의 가로 위치에 따라 충돌음이 좌우로 얼마나 치우치는지 조사했다. 정수 좌표 0~640과 배율 5개를 조합한 3,205건에서 원본 함수와 재구현의 반환값이 일치했다. [프로젝트의 검증 기록](https://github.com/N0zoM1z0/dx-ball#progress)은 함수 비교와 실제 플레이 테스트를 구분한다.
-- **시뮬레이터 적용 범위** — [REA의 강화학습 환경 가이드](https://rea.tools/guides/rl-environments/)는 웹 앱의 기록된 작업과 Linux 데스크톱 앱을 다룬다. Windows 게임의 이동 물리를 자동으로 재현한다는 근거는 없다. 테일즈런너에서는 동작별 가설을 세우고 비교 실험을 설계하는 데 우선 참고한다.
+REA assigns each observation an identifier and records the target, tool, result, confidence, and limitations. If a calculation appears in the code, check separately whether it runs during gameplay. See the [evidence guide](https://github.com/morluto/rea/blob/main/docs/rea-guide.md).
 
-## 후속 연구 기록 방법
+The [DX-Ball 1.07 case study](https://rea.tools/showcase/dx-ball/) examined how a brick's horizontal position affects the stereo balance of its impact sound. The original and reimplemented functions returned identical values in 3,205 cases covering integer positions from 0 through 640 at five scales. The [project's test results](https://github.com/N0zoM1z0/dx-ball#progress) distinguish function comparisons from gameplay tests.
 
-관측한 사실, 동작에 대한 가설, 별도 실험으로 검증한 결과를 구분한다. REA를 사용할 때는 분석 권한이 있는 자료를 대상으로 하고, 결론에 근거 기록의 식별자와 확인하지 못한 범위를 함께 적는다.
+[REA's reinforcement learning guide](https://rea.tools/guides/rl-environments/) covers recorded web app interactions and Linux desktop apps. It provides no evidence that REA can automatically reproduce movement physics in Windows games. Use the approach to form hypotheses about individual actions and design comparisons for TalesRunner.
 
-첫 실험 후보는 평지에서의 1단 점프다. 같은 출발 조건과 입력으로 여러 번 점프했을 때 체공 시간이 얼마나 달라지는지 먼저 확인한다.
+## Recording experiments
 
-| 구분 | 기록할 내용 |
+Separate observations, hypotheses, and independently verified results. Use REA only on material you are authorized to examine. Cite evidence identifiers for each conclusion and state what remains unverified.
+
+A single jump on level ground is a candidate for the first experiment. Repeat the jump with the same starting conditions and inputs to measure variation in airtime.
+
+| Category | What to record |
 | --- | --- |
-| 조건과 입력 | 게임 버전, 캐릭터와 장비, 출발 속도, 녹화 프레임률, 점프 키를 누르고 뗀 시각 |
-| 관측 | 발이 지면에서 떨어진 첫 프레임과 다시 닿은 첫 프레임, 두 시점의 차이 |
-| 검증 | 모델 조정에 쓰지 않은 별도 시도에서 예측한 체공 시간과 관측값의 차이(ms), 반복 측정의 편차 |
+| Conditions and inputs | Game version, character, equipment, starting speed, recording frame rate, and timestamps for pressing and releasing the jump key |
+| Observations | The first frame with the character's feet off the ground, the first frame back in contact, and the elapsed time between them |
+| Validation | Predicted and observed airtime on trials held out from model tuning, their difference in milliseconds, and variation across repeated trials |
 
-체공 시간이 일치해도 수평 이동 거리, 2단 점프, 대시 중 점프는 각각 별도로 검증한다.
+Validate horizontal distance, double jumps, and jumps during a dash separately, even when airtime matches.
