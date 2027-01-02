@@ -1,18 +1,18 @@
 import json
 from pathlib import Path
 import subprocess
-import tempfile
 import unittest
 
 from analysis.inventory import sha256
 from analysis.measurements import extract, measure
+from analysis.storage import temporary_directory
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/protocol.json"
 
 
 class MeasurementTests(unittest.TestCase):
     def test_signal_video_through_jsonl(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with temporary_directory() as tmp:
             directory = Path(tmp)
             path = directory / "session.mkv"
             filters = "color=c=gray:s=320x180:r=60:d=3"

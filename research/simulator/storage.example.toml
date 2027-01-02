@@ -1,0 +1,4 @@
+[storage]
+# Copy to .local/storage.toml and set an absolute path on a local drive outside Git.
+# Use single quotes to preserve Windows path separators.
+root = ''

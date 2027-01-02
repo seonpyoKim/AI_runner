@@ -9,6 +9,7 @@ import subprocess
 
 from analysis.inventory import sha256
 from analysis.measurements import CONDITIONS, SETTINGS
+from analysis.storage import output
 
 ROOT = Path(__file__).resolve().parents[2]
 SIM = ROOT / "simulator/target/release" / ("timing-sim.exe" if os.name == "nt" else "timing-sim")
@@ -69,6 +70,7 @@ def fingerprint(data):
 
 
 def freeze(folder):
+    folder = output(folder)
     meta, groups = session(folder, "A")
     if any(len(rows) < RULES["minimum"] for rows in groups.values()):
         raise ValueError("Calibration needs five accepted trials per condition")
@@ -78,7 +80,7 @@ def freeze(folder):
                  air_ms=median(r["air_ms"] for r in groups["standing_jump"]))
     if model["rest_ms"] < model["cruise_ms"] or min(model.values()) < 10:
         raise ValueError("Calibration violates the model assumptions")
-    destination = folder / "model.json"
+    destination = output(folder / "model.json")
     if (folder / "frozen.json").exists():
         raise FileExistsError("Calibration already frozen")
     destination.write_text(json.dumps(model, indent=2), encoding="utf-8")
@@ -118,6 +120,7 @@ def score(groups, predictions):
 
 
 def compare(calibration, holdout):
+    holdout = output(holdout)
     snapshot = json.loads((calibration / "frozen.json").read_bytes())
     model = calibration / "model.json"
     if (snapshot["rules"] != RULES or snapshot["simulator"] != sha256(SIM)
@@ -141,13 +144,13 @@ def compare(calibration, holdout):
         raise ValueError("Replay is not deterministic")
     predictions = read_lines(raw)
     metrics = score(groups, predictions)
-    (holdout / "predictions.jsonl").write_bytes(raw)
+    output(holdout / "predictions.jsonl").write_bytes(raw)
     statuses = {m["status"] for m in metrics}
     status = "fail" if "fail" in statuses else "unverified" if "unverified" in statuses else "pass"
     summary = dict(source=b["source"], build=b["build"], status=status, metrics=metrics,
                    excluded=b["excluded"], calibration=fingerprint(snapshot), rules=RULES,
                    holdout=fingerprint([b, sha256(holdout / "inputs.jsonl"),
                                          sha256(holdout / "observations.jsonl")]))
-    (holdout / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False),
-                                          encoding="utf-8")
+    output(holdout / "summary.json").write_text(
+        json.dumps(summary, indent=2, allow_nan=False), encoding="utf-8")
     return summary

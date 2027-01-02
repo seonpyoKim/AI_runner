@@ -1,13 +1,13 @@
 # Local REA smoke test
 
-Run commands in `research/simulator` from Windows x64 PowerShell with Rust MSVC, Node.js 26.12.1 or later in the 26.x line, npm and Python 3.11+ on PATH.
+[Configure private storage](../README.md#configure-private-storage) first. Run commands in `research/simulator` from Windows x64 PowerShell with Rust MSVC, Node.js 26.12.1 or later in the 26.x line, npm and Python 3.11+ on PATH.
 
 ```powershell
 .\analysis\setup.ps1
-python analysis/probe.py
+python -m analysis.probe
 ```
 
-Setup installs REA 7.2.0, Ghidra 12.2 and Temurin JDK 25.0.5.1+2 under `%LOCALAPPDATA%\AI_runner\tools`, then runs the probe. The second command repeats only the check. Environment overrides apply to REA child processes. See the [native provider guide](https://rea.tools/guides/native/) and [experimental Windows support](https://github.com/morluto/rea/blob/main/docs/providers/windows-ghidra-p0.md).
+Setup installs REA 7.2.0, Ghidra 12.2 and Temurin JDK 25.0.5.1+2 in the `tools/` subdirectory of `storage.root`, then runs the probe. The second command repeats only the check. Setup and REA use the `tmp/` subdirectory for temporary work. See the [native provider guide](https://rea.tools/guides/native/) and [experimental Windows support](https://github.com/morluto/rea/blob/main/docs/providers/windows-ghidra-p0.md).
 
 **PROBE-01 · Validated on the fixture only.** The Rust unit test checked four inputs including unsigned wraparound. REA located the exported function and the Ghidra provider recovered multiplication by seven followed by addition of thirteen. The result described a signed integer although the source uses an unsigned integer. Static type inference remains uncertain. The harness checks arithmetic form and subject identity, not source equivalence.
 

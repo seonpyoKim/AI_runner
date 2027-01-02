@@ -1,14 +1,14 @@
 import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 
 from analysis.capture import capture_args, timestamps
+from analysis.storage import data_path, temporary_directory
 
 
 class CaptureTests(unittest.TestCase):
     def test_window_only(self):
-        cmd = capture_args("out.mkv", 10)
+        cmd = capture_args(data_path("sessions", "out.mkv"), 10)
         graph = cmd[cmd.index("-filter_complex") + 1]
         self.assertIn("window_exe='(?i)^trgame[.]exe$'", graph)
         self.assertNotIn("monitor", graph)
@@ -17,7 +17,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("-t") + 1], "10")
 
     def test_variable_timestamp_round_trip(self):
-        with tempfile.TemporaryDirectory() as d:
+        with temporary_directory() as d:
             path = Path(d) / "signals.mkv"
             cmd = capture_args(path, 1)
             cmd[cmd.index("-filter_complex") + 1] = (

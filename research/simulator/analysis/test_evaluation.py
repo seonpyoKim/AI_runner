@@ -1,17 +1,17 @@
 import json
 from pathlib import Path
-import tempfile
 import unittest
 
 from analysis.evaluation import compare, freeze, score
 from analysis.evaluation.demo import demo
 from analysis.evaluation.report import render
 from analysis.measurements import CONDITIONS
+from analysis.storage import temporary_directory
 
 
 class EvaluationTests(unittest.TestCase):
     def test_full_benchmark_and_frozen_controls(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with temporary_directory() as tmp:
             root = Path(tmp)
             result = demo(root)
             self.assertEqual(result["source"], "synthetic")

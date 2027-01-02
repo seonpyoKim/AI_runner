@@ -4,6 +4,10 @@ Model character movement so an AI agent can practice repeatedly. Compare simulat
 
 Use the [quick start](README.md) and [session protocol](docs/validation.md). Update the [evidence ledger](docs/evidence.md) when new measurements become available. Keep raw artifacts and individual trials outside Git. Report synthetic results separately from gameplay validation.
 
+Use [analysis.storage](analysis/storage.py) for research outputs and temporary files, including one-off measurements, REA evidence, FFmpeg output and tests. Read `storage.root` from the Git-ignored `.local/storage.toml`. Stop if the configuration or drive is unavailable. Never redirect writes to another drive.
+
+Keep drive letters and personal paths out of code, tests and documentation. Use relative paths or configuration keys. Check staged changes before committing and the entire outgoing history before pushing for private paths, credentials, settings, recordings and individual measurements.
+
 ## Implementation languages
 
 Connect the **Rust** simulator to the **Python** training and evaluation code. Keep the physics and simulation runnable without Python.

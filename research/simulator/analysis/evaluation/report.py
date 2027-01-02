@@ -2,6 +2,8 @@
 from html import escape
 from pathlib import Path
 
+from analysis.storage import output
+
 LABELS = {"rest": "From rest", "cruise": "At speed",
           "standing_jump": "Standing jump", "running_jump": "Running jump"}
 
@@ -77,6 +79,6 @@ The limit is the greater of two median frame intervals and either 33 ms of airti
 
 
 def save(folder, summary):
-    path = Path(folder) / "report.html"
+    path = output(Path(folder) / "report.html")
     path.write_text(render(summary), encoding="utf-8")
     print(f"{summary['source']} / {summary['status']} / {path}")

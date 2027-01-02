@@ -6,7 +6,7 @@ Study one character on a flat straight in the [Speed training map](https://tr.rh
 
 - Assign an evidence ID to each observation. Record source, build fingerprint, method, limitations and confidence. Keep observations, hypotheses and independently validated results distinct.
 - Work offline on authorized files with read-only tools. Leave unsupported or protected material unresolved. Do not modify the client, inspect a running process, inject input or interact with the service automatically.
-- Keep executables, REA output, recordings, names, per-trial observations and predictions outside Git. Use a local private workspace under the user's local application data. Share only original tools, artificial fixtures and reviewed aggregate results.
+- Keep executables, REA output, recordings, names, per-trial observations, predictions and temporary data under the [private storage root](../README.md#configure-private-storage) outside Git. Share only original tools, artificial fixtures and reviewed aggregate results.
 - Treat legacy VR files as exploratory data. Confirm any candidate fields against the official replay display and a known timed movement before using them. Never infer a client build from a modification date.
 
 ## Session design

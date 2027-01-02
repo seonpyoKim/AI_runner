@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from analysis.measurements import measure, write_lines
+from analysis.storage import output, scratch
 
 
 def decode(video, start_ms, stop_ms):
@@ -23,7 +24,7 @@ def decode(video, start_ms, stop_ms):
            "-f", "rawvideo", "-"]
     rows = []
     size = 320*240*3
-    with tempfile.TemporaryFile() as log, subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log) as proc:
+    with tempfile.TemporaryFile(dir=scratch()) as log, subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=log) as proc:
         try:
             while frame := proc.stdout.read(size):
                 if len(frame) != size:
@@ -90,6 +91,7 @@ if __name__ == "__main__":
     parser.add_argument("start_ms", type=int)
     parser.add_argument("stop_ms", type=int)
     args = parser.parse_args()
+    args.session = output(args.session)
     records = observations(*decode(args.session / "session.mkv", args.start_ms, args.stop_ms))
     if not records:
         parser.error("No visible jump cues")

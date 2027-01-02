@@ -9,7 +9,8 @@ from pathlib import Path
 import re
 import statistics
 
-from analysis.probe import LOCAL, rea
+from analysis.probe import rea
+from analysis.storage import data_path
 
 
 def client():
@@ -61,7 +62,7 @@ def labels(path):
     """Count literal hints. A substring does not identify a function or its units."""
     digest = sha256(path)
     size = path.stat().st_size
-    directory = LOCAL / "evidence" / digest
+    directory = data_path("evidence", digest)
     terms = ("jump", "gravity", "accel", "velocity", "timestep", ".rec", "replay")
     counts = dict.fromkeys(terms, 0)
     ids = []

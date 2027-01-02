@@ -3,15 +3,16 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import subprocess
-import tempfile
 
 from analysis.evaluation import ROOT, compare, freeze
 from analysis.evaluation.report import save
 from analysis.inventory import sha256
 from analysis.measurements import CONDITIONS, extract
+from analysis.storage import data_path, output, temporary_directory
 
 
 def synthetic(directory, session):
+    directory = output(directory)
     directory.mkdir()
     video = directory / "session.mkv"
     protocol = json.loads((ROOT / "fixtures/protocol.json").read_bytes())
@@ -60,9 +61,9 @@ def demo(folder):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as tmp:
+    with temporary_directory() as tmp:
         result = demo(Path(tmp))
-        destination = ROOT / ".local/demo"
+        destination = data_path("demo")
         destination.mkdir(exist_ok=True, parents=True)
         save(destination, result)
         if result["status"] != "pass":

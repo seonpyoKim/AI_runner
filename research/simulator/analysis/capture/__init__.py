@@ -3,6 +3,8 @@ import json
 import math
 import subprocess
 
+from analysis.storage import output
+
 
 def capture_args(video, seconds):
     source = ("gfxcapture=window_exe='(?i)^trgame[.]exe$':capture_cursor=0:"
@@ -11,7 +13,7 @@ def capture_args(video, seconds):
     return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-n",
             "-filter_complex", source, "-map", "[v]", "-an", "-t", str(seconds),
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
-            "-enc_time_base", "filter", "-fps_mode", "passthrough", str(video)]
+            "-enc_time_base", "filter", "-fps_mode", "passthrough", str(output(video))]
 
 
 def timestamps(path):

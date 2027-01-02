@@ -1,12 +1,12 @@
 """Extract event edges from a fixed camera using small luminance regions."""
 import json
 import math
-from pathlib import Path
 import statistics
 import subprocess
 
 from analysis.capture import timestamps
 from analysis.inventory import sha256
+from analysis.storage import output
 
 WIDTH, HEIGHT = 320, 180
 CONDITIONS = ("rest", "cruise", "standing_jump", "running_jump")
@@ -94,7 +94,7 @@ def measure(trial_id, condition, times, rows):
 
 
 def write_lines(path, rows):
-    path.write_text("".join(json.dumps(r, allow_nan=False) + "\n" for r in rows), encoding="utf-8")
+    output(path).write_text("".join(json.dumps(r, allow_nan=False) + "\n" for r in rows), encoding="utf-8")
 
 
 def suggest(pts, rows):
@@ -138,7 +138,7 @@ def suggest(pts, rows):
 
 
 def extract(directory, protocol):
-    directory = Path(directory)
+    directory = output(directory)
     video = directory / "session.mkv"
     meta = json.loads((directory / "capture.json").read_bytes())
     if sha256(video) != meta["recording"]:
@@ -149,7 +149,7 @@ def extract(directory, protocol):
     rows = signals(video, protocol["detectors"], pts)
     if protocol.get("windows") == "auto":
         protocol = dict(protocol, windows=suggest(pts, rows), reviewed=False)
-        (directory / "candidates.json").write_text(json.dumps(protocol, indent=2), encoding="utf-8")
+        output(directory / "candidates.json").write_text(json.dumps(protocol, indent=2), encoding="utf-8")
     if not protocol["windows"]:
         raise ValueError("No candidate windows. Check the detector regions.")
     trials, observations, excluded = [], [], []
@@ -177,5 +177,5 @@ def extract(directory, protocol):
     write_lines(directory / "exclusions.jsonl", excluded)
     meta.update(settings=protocol["settings"], detectors=protocol["detectors"],
                 reviewed=protocol.get("reviewed") is True, excluded=len(excluded))
-    (directory / "session.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    output(directory / "session.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return len(trials), len(excluded)

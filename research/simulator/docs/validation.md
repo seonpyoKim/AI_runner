@@ -12,7 +12,7 @@ python -m analysis.capture A --seconds 480
 
 There is an eight-second lead-in. Capture ends automatically and accepts at most 600 seconds. The [FFmpeg gfxcapture source](https://ffmpeg.org/ffmpeg-filters.html#gfxcapture) targets only trgame.exe, without audio or a cursor. It does not fall back to the desktop. If capture fails, stop using that recording. Use official VR playback for qualitative inspection if available. A missing window, black output or inaccessible recording cannot establish timing.
 
-Set `$a` to the printed session directory. It contains `session.mkv` and `capture.json` with the recording hash, build fingerprint, capture time and decoded frame count. A failed acquisition might leave an incomplete video. Only use a complete capture with metadata.
+Set `$a` to the printed session directory under `sessions/` in the [private storage root](../README.md#configure-private-storage). It contains `session.mkv` and `capture.json` with the recording hash, build fingerprint, capture time and decoded frame count. A failed acquisition might leave an incomplete video. Only use a complete capture with metadata.
 
 ## 2. Configure and review the measurement
 
